@@ -1,0 +1,8 @@
+{
+  "default_account": "default",
+  "ai": {
+    "provider": "claude-code",
+    "openrouter_model": "anthropic/claude-sonnet-4",
+    "openrouter_api_key_env": "OPENROUTER_API_KEY"
+  }
+}

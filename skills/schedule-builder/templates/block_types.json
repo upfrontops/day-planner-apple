@@ -1,0 +1,82 @@
+{
+  "deep_work": {
+    "title_format": "{emoji} DEEP BLOCK {block_num}: {task}",
+    "default_duration": 50,
+    "default_color": "9",
+    "required_fields": ["do", "dont", "done_when"],
+    "validation": {
+      "do": {"min": 2, "max": 4},
+      "dont": {"min": 1, "max": 3},
+      "done_when": {"min": 1, "max": 1}
+    },
+    "optional_sections": ["links", "phone", "trap", "note", "copy_paste", "timing", "backlog_summary"],
+    "description_skeleton": "✅ DO:\n{do_items}\n\n🚫 DON'T:\n{dont_items}\n\n{optional_sections}\nDONE WHEN: {done_when}\n\n[planner-created]",
+    "research_note": "45-50 min optimal per attention research (Gloria Mark et al). NOT 25 min Pomodoro."
+  },
+  "break": {
+    "title_format": "{emoji} Break: {activity}",
+    "default_duration": 10,
+    "default_color": "2",
+    "required_fields": ["do", "dont"],
+    "validation": {
+      "do": {"min": 1, "max": 4},
+      "dont": {"min": 1, "max": 3}
+    },
+    "optional_sections": ["timing"],
+    "description_skeleton": "✅ DO:\n{do_items}\n\n🚫 DON'T:\n{dont_items}\n\n{optional_sections}\n[planner-created]",
+    "research_note": "10-15 min active breaks between blocks. Physical movement > screen breaks."
+  },
+  "admin": {
+    "title_format": "📋 {task}",
+    "default_duration": 30,
+    "default_color": "8",
+    "required_fields": ["checklist", "dont"],
+    "validation": {
+      "checklist": {"min": 1, "max": 10},
+      "dont": {"min": 1, "max": 3}
+    },
+    "optional_sections": ["links", "timing", "note"],
+    "description_skeleton": "📋 CHECKLIST:\n{checklist_items}\n\n🚫 DON'T:\n{dont_items}\n\n{optional_sections}\n[planner-created]"
+  },
+  "meal": {
+    "title_format": "{emoji} {task}",
+    "default_duration": 30,
+    "default_color": "6",
+    "required_fields": ["do"],
+    "validation": {
+      "do": {"min": 1, "max": 4}
+    },
+    "optional_sections": ["dont", "timing"],
+    "description_skeleton": "✅ DO:\n{do_items}\n\n{optional_sections}\n[planner-created]"
+  },
+  "self_care": {
+    "title_format": "{emoji} {activity}",
+    "default_duration": 30,
+    "default_color": "1",
+    "required_fields": ["do", "dont"],
+    "validation": {
+      "do": {"min": 1, "max": 4},
+      "dont": {"min": 1, "max": 3}
+    },
+    "optional_sections": ["timing", "note"],
+    "description_skeleton": "✅ DO:\n{do_items}\n\n🚫 DON'T:\n{dont_items}\n\n{optional_sections}\n[planner-created]"
+  },
+  "bill": {
+    "title_format": "💳 {task}",
+    "all_day": true,
+    "default_color": "8",
+    "required_fields": [],
+    "validation": {},
+    "optional_sections": ["note"],
+    "description_skeleton": "{optional_sections}\n[planner-created]"
+  },
+  "family": {
+    "title_format": "👨‍👩‍👧 Family Time",
+    "default_duration": 30,
+    "default_color": "4",
+    "required_fields": [],
+    "validation": {},
+    "optional_sections": [],
+    "description_skeleton": "✅ DO:\n• Be present with family before they go to bed\n• This is 30 min. It matters.\n\n🚫 DON'T:\n• Don't bring your phone/laptop\n• Don't talk about work stress\n• Don't cut this short\n\n[planner-created]"
+  }
+}

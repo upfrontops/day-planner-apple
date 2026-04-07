@@ -1,0 +1,39 @@
+# Secrets
+.env
+!.env.example
+
+# CalDAV credentials
+skills/*/assets/credentials.json
+skills/*/assets/token.json
+skills/*/assets/tokens/*.json
+skills/*/assets/oauth_credentials.json
+
+# Keep template files
+!skills/schedule-builder/templates/block_types.json
+!skills/gmail-api/assets/config.json.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Peer messaging inboxes (runtime data)
+peer/inbox-planner/*.json
+peer/inbox-helper/*.json
+peer/inbox-helper/_archive/
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Playwright artifacts
+.playwright-mcp/
+
+# OS
+.DS_Store
+Thumbs.db

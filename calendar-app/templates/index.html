@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day Planner</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body, * { scrollbar-width: none !important; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0 !important; }
+
+  html, body {
+    height: 100vh;
+    max-height: 100vh;
+    background: #0d1b2a;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow: hidden !important;
+  }
+
+  /* ── Full-screen countdown view ──────────────────── */
+  #main {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 40px 24px;
+    gap: 16px;
+    position: relative;
+  }
+
+  /* Clock in top-left */
+  #clock {
+    position: absolute;
+    top: 40px;
+    left: 24px;
+    font-size: 14px;
+    color: #4b5563;
+  }
+
+  /* Schedule button top-right */
+  #schedule-btn {
+    position: absolute;
+    top: 36px;
+    right: 20px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #8899aa;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.2s;
+  }
+  #schedule-btn:hover { background: #334155; color: #c0ccdd; }
+
+  /* Progress bar at very top */
+  #progress-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: #1e293b;
+  }
+  #progress-fill {
+    height: 100%;
+    background: #53d769;
+    transition: width 1s ease, background 0.5s ease;
+    width: 0%;
+  }
+
+  /* Block name */
+  #block-name {
+    font-size: 28px;
+    font-weight: 600;
+    color: #e94560;
+    text-align: center;
+    max-width: 90%;
+  }
+
+  #block-time-range {
+    font-size: 15px;
+    color: #556677;
+    margin-top: -8px;
+  }
+
+  /* HUGE countdown */
+  #countdown {
+    font-size: 160px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -4px;
+    line-height: 1;
+  }
+  #countdown-unit {
+    font-size: 20px;
+    font-weight: 500;
+    color: #667788;
+    margin-top: -8px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .c-ok   { color: #53d769; }
+  .c-warn { color: #ffd60a; }
+  .c-crit { color: #ff453a; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .c-crit { animation: pulse 1s ease-in-out infinite; }
+
+  /* DO / DON'T / CHECKLIST section */
+  #guardrails {
+    display: flex;
+    gap: 32px;
+    margin-top: 8px;
+    max-width: 800px;
+    width: 100%;
+  }
+
+  .rail {
+    flex: 1;
+    background: #111827;
+    border-radius: 10px;
+    padding: 14px 18px;
+    border-left: 4px solid;
+  }
+  .rail-do { border-color: #53d769; }
+  .rail-dont { border-color: #ff453a; }
+  .rail-checklist { border-color: #039be5; }
+
+  .rail-header {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .rail-do .rail-header { color: #53d769; }
+  .rail-dont .rail-header { color: #ff453a; }
+  .rail-checklist .rail-header { color: #039be5; }
+
+  .rail ul {
+    list-style: none;
+    padding: 0;
+  }
+  .rail li {
+    font-size: 14px;
+    color: #b0bec5;
+    padding: 3px 0;
+    line-height: 1.4;
+  }
+  .rail-do li::before { content: "✓ "; color: #53d769; font-weight: 700; }
+  .rail-dont li::before { content: "✗ "; color: #ff453a; font-weight: 700; }
+  .rail-checklist li { color: #90caf9; }
+
+  /* DONE WHEN */
+  #done-when {
+    font-size: 13px;
+    color: #4b5563;
+    text-align: center;
+    max-width: 600px;
+  }
+  #done-when span {
+    color: #8899aa;
+    font-weight: 500;
+  }
+
+  /* ── Divider ─────────────────────────────────────── */
+  #divider {
+    width: 120px;
+    height: 1px;
+    background: #1e293b;
+    margin: 4px 0;
+  }
+
+  /* ── Next 3 events ───────────────────────────────── */
+  #upcoming {
+    display: flex;
+    gap: 16px;
+    max-width: 700px;
+    width: 100%;
+  }
+
+  .up-card {
+    flex: 1;
+    background: #111827;
+    border-radius: 8px;
+    padding: 12px 14px;
+    border-top: 3px solid #334155;
+  }
+  .up-time {
+    font-size: 11px;
+    color: #556677;
+    margin-bottom: 4px;
+  }
+  .up-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #c0ccdd;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .up-until {
+    font-size: 12px;
+    color: #4b5563;
+    margin-top: 4px;
+  }
+
+  /* Calendar color borders */
+  .up-c-2  { border-color: #33b679; }
+  .up-c-4  { border-color: #e67c73; }
+  .up-c-6  { border-color: #f09900; }
+  .up-c-7  { border-color: #039be5; }
+  .up-c-8  { border-color: #616161; }
+  .up-c-9  { border-color: #3f51b5; }
+  .up-c-11 { border-color: #d50000; }
+
+  /* ── Schedule overlay ────────────────────────────── */
+  #schedule-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    overflow-y: auto;
+    padding: 60px 40px 40px;
+  }
+  #schedule-overlay.open { display: block; }
+
+  #schedule-close {
+    position: fixed;
+    top: 16px;
+    right: 24px;
+    z-index: 101;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #aabbcc;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  #schedule-close:hover { background: #334155; }
+
+  #schedule-list {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .sched-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sched-item.past { opacity: 0.35; }
+  .sched-item.current { opacity: 1; }
+  .sched-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .sched-time {
+    font-size: 13px;
+    color: #667788;
+    width: 120px;
+    flex-shrink: 0;
+  }
+  .sched-name {
+    font-size: 15px;
+    color: #c0ccdd;
+    font-weight: 500;
+  }
+  .sched-item.current .sched-name { color: #e94560; font-weight: 600; }
+  .sched-item.current .sched-dot { box-shadow: 0 0 8px rgba(233,69,96,0.6); }
+
+  .dot-c-2  { background: #33b679; }
+  .dot-c-4  { background: #e67c73; }
+  .dot-c-6  { background: #f09900; }
+  .dot-c-7  { background: #039be5; }
+  .dot-c-8  { background: #616161; }
+  .dot-c-9  { background: #3f51b5; }
+  .dot-c-11 { background: #d50000; }
+  .dot-c-default { background: #039be5; }
+</style>
+</head>
+<body>
+
+<div id="main">
+  <div id="progress-track"><div id="progress-fill"></div></div>
+  <div id="clock"></div>
+  <button id="schedule-btn" onclick="toggleSchedule()">Schedule</button>
+
+  <div id="block-name">Loading...</div>
+  <div id="block-time-range"></div>
+
+  <div id="countdown" class="c-ok">--:--</div>
+  <div id="countdown-unit">minutes</div>
+
+  <div id="guardrails"></div>
+  <div id="done-when"></div>
+  <div id="divider"></div>
+
+  <div id="upcoming"></div>
+</div>
+
+<!-- Schedule overlay -->
+<div id="schedule-overlay">
+  <button id="schedule-close" onclick="toggleSchedule()">Close</button>
+  <div id="schedule-list"></div>
+</div>
+
+<script>
+(function() {
+  const $name    = document.getElementById('block-name');
+  const $range   = document.getElementById('block-time-range');
+  const $count   = document.getElementById('countdown');
+  const $unit    = document.getElementById('countdown-unit');
+  const $guard   = document.getElementById('guardrails');
+  const $done    = document.getElementById('done-when');
+  const $up      = document.getElementById('upcoming');
+  const $prog    = document.getElementById('progress-fill');
+  const $clock   = document.getElementById('clock');
+  const $overlay = document.getElementById('schedule-overlay');
+  const $schedList = document.getElementById('schedule-list');
+
+  let currentSecsLeft = null;
+  let currentTotalSecs = null;
+  let lastPollTime = null;
+
+  window.toggleSchedule = function() {
+    $overlay.classList.toggle('open');
+    if ($overlay.classList.contains('open')) {
+      fetch('/api/today').then(r => r.json()).then(renderScheduleOverlay).catch(() => {});
+    }
+  };
+
+  function renderScheduleOverlay(data) {
+    if (!data.ok) return;
+    $schedList.innerHTML = data.events.map(ev => {
+      const cls = ev.is_current ? 'current' : (ev.is_past ? 'past' : '');
+      const dotCls = ev.color_id ? 'dot-c-' + ev.color_id : 'dot-c-default';
+      return '<div class="sched-item ' + cls + '">' +
+        '<div class="sched-dot ' + dotCls + '"></div>' +
+        '<div class="sched-time">' + ev.start + ' – ' + ev.end + '</div>' +
+        '<div class="sched-name">' + escHtml(ev.summary) + '</div></div>';
+    }).join('');
+  }
+
+  function updateClock() {
+    const now = new Date();
+    $clock.textContent = now.toLocaleTimeString('en-US', {
+      hour: 'numeric', minute: '2-digit', second: '2-digit',
+      hour12: true, timeZone: 'America/New_York'
+    });
+  }
+
+  function cClass(mins) {
+    if (mins < 1) return 'c-crit';
+    if (mins < 5) return 'c-warn';
+    return 'c-ok';
+  }
+
+  function updateDisplay(secsNow) {
+    const m = Math.floor(secsNow / 60);
+    const s = secsNow % 60;
+    if (m >= 60) {
+      const h = Math.floor(m / 60);
+      $count.textContent = h + ':' + String(m % 60).padStart(2, '0');
+      $unit.textContent = 'hours';
+    } else {
+      $count.textContent = m + ':' + String(s).padStart(2, '0');
+      $unit.textContent = m === 1 ? 'minute' : 'minutes';
+    }
+    $count.className = cClass(m);
+  }
+
+  function renderGuardrails(data) {
+    let html = '';
+
+    if (data.do && data.do.length) {
+      html += '<div class="rail rail-do"><div class="rail-header">✅ Do</div><ul>' +
+        data.do.map(d => '<li>' + escHtml(d) + '</li>').join('') + '</ul></div>';
+    }
+    if (data.dont && data.dont.length) {
+      html += '<div class="rail rail-dont"><div class="rail-header">🚫 Don\'t</div><ul>' +
+        data.dont.map(d => '<li>' + escHtml(d) + '</li>').join('') + '</ul></div>';
+    }
+    if (data.checklist && data.checklist.length) {
+      html += '<div class="rail rail-checklist"><div class="rail-header">📋 Checklist</div><ul>' +
+        data.checklist.map(c => '<li>' + escHtml(c) + '</li>').join('') + '</ul></div>';
+    }
+
+    $guard.innerHTML = html;
+  }
+
+  function renderState(data) {
+    if (!data.ok) return;
+
+    if (data.current) {
+      $name.textContent = data.current.summary;
+      $range.textContent = data.current.start_time + ' – ' + data.current.end_time;
+      $prog.style.width = data.current.percent_complete + '%';
+
+      currentSecsLeft = data.current.seconds_left;
+      currentTotalSecs = data.current.total_minutes * 60;
+      lastPollTime = Date.now();
+      updateDisplay(currentSecsLeft);
+
+      renderGuardrails(data.current);
+
+      if (data.current.done_when) {
+        $done.innerHTML = 'DONE WHEN: <span>' + escHtml(data.current.done_when) + '</span>';
+      } else {
+        $done.innerHTML = '';
+      }
+
+    } else if (data.upcoming && data.upcoming.length) {
+      const next = data.upcoming[0];
+      $name.textContent = '⏳ ' + next.summary;
+      $range.textContent = 'starts at ' + next.start_time;
+      $prog.style.width = '0%';
+      currentSecsLeft = next.seconds_until;
+      lastPollTime = Date.now();
+      updateDisplay(currentSecsLeft);
+      $guard.innerHTML = '';
+      $done.innerHTML = '';
+
+    } else {
+      $name.textContent = 'Done for today';
+      $range.textContent = '';
+      $prog.style.width = '0%';
+      $count.textContent = '';
+      $unit.textContent = '';
+      $guard.innerHTML = '';
+      $done.innerHTML = '';
+
+      currentSecsLeft = null;
+    }
+
+    // Next 3
+    if (data.upcoming && data.upcoming.length) {
+      $up.innerHTML = data.upcoming.map(ev => {
+        const cCls = ev.color_id ? 'up-c-' + ev.color_id : '';
+        const untilMin = ev.minutes_until;
+        const untilStr = untilMin >= 60
+          ? Math.floor(untilMin/60) + 'h ' + (untilMin%60) + 'm'
+          : untilMin + ' min';
+        return '<div class="up-card ' + cCls + '">' +
+          '<div class="up-time">' + ev.start_time + ' – ' + ev.end_time + '</div>' +
+          '<div class="up-name">' + escHtml(ev.summary) + '</div>' +
+          '<div class="up-until">in ' + untilStr + '</div></div>';
+      }).join('');
+    } else {
+      $up.innerHTML = '';
+    }
+  }
+
+  function escHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function poll() {
+    fetch('/api/current').then(r => r.json()).then(renderState).catch(() => {});
+  }
+
+  function tick() {
+    updateClock();
+    if (currentSecsLeft !== null && lastPollTime !== null) {
+      const elapsed = Math.floor((Date.now() - lastPollTime) / 1000);
+      const secsNow = Math.max(0, currentSecsLeft - elapsed);
+      updateDisplay(secsNow);
+      if (currentTotalSecs && currentTotalSecs > 0) {
+        const elapsedTotal = currentTotalSecs - secsNow;
+        const pct = Math.min(100, Math.round((elapsedTotal / currentTotalSecs) * 100));
+        $prog.style.width = pct + '%';
+        const minsLeft = Math.floor(secsNow / 60);
+        if (minsLeft < 1) {
+          $prog.style.background = '#ff453a';
+        } else if (minsLeft < 5) {
+          $prog.style.background = '#ffd60a';
+        } else {
+          $prog.style.background = '#53d769';
+        }
+      }
+    }
+  }
+
+  poll();
+  setInterval(poll, 30000);
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
